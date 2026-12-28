@@ -42,6 +42,8 @@ assert radicle.publicKey == "${identityPath}/radicle.pub";
 assert builtins.elem "dev.radicle.node.secret:${radicle.privateKey}" node.serviceConfig.LoadCredential;
 assert builtins.elem "${radicle.publicKey}:/var/lib/radicle/keys/radicle.pub" node.serviceConfig.BindReadOnlyPaths;
 assert builtins.elem "/etc/passwd" node.serviceConfig.BindReadOnlyPaths;
+assert builtins.elem "AF_NETLINK" node.serviceConfig.RestrictAddressFamilies;
+assert builtins.elem "AF_INET" node.serviceConfig.RestrictAddressFamilies;
 assert node.serviceConfig.StateDirectory == [ "radicle" ];
 assert builtins.elem "radicle-node" node.serviceConfig.RuntimeDirectory;
 assert node.serviceConfig.RuntimeDirectoryPreserve == "yes";

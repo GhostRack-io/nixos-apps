@@ -83,6 +83,9 @@ in
     serviceConfig = {
       # ssh looks up the node's user inside the confined service.
       BindReadOnlyPaths = [ "/etc/passwd" ];
+      # The node asks the kernel for a route before it dials an address.
+      # Without this it can retry an unreachable IPv6 address without pause.
+      RestrictAddressFamilies = [ "AF_NETLINK" ];
       LimitNOFILE = maxOpenFiles;
       RuntimeDirectory = [ "radicle-node" ];
       RuntimeDirectoryPreserve = "yes";
