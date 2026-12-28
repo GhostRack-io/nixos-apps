@@ -7,63 +7,91 @@ Use only public repositories. See the [Radicle network protocol advisory](https:
 
 ### Deploy
 
-On a fresh GhostRack NixOS instance, set `INSTANCE` to the instance name or ID and run:
+On your workstation, replace `my-seed` with the name or ID of a fresh
+GhostRack NixOS instance.
 
 ```sh
-ghost nixos deploy "$INSTANCE" --flake-ref github:GhostRack-io/nixos-apps#radicle-node
+ghost nixos deploy my-seed --flake-ref github:GhostRack-io/nixos-apps#radicle-node
 ```
 
 The node listens on TCP port 8776. With a shared IP, forward a public TCP port
 to guest port 8776. With a dedicated public IPv4 address, allow TCP 8776.
 
-SSH into the instance as root and get the node ID and status:
+### Connect to your seed
+
+SSH into the instance as root. Copy the node ID printed by the first command.
 
 ```sh
 rad-system node status --only nid
 systemctl status radicle-node.service
 ```
 
-From a workstation with a running Radicle node, set `NID` to that node ID,
-`HOST` to the public hostname or IPv4 address, and `PORT` to the public port:
+On your workstation, make sure your Radicle node is running.
+Replace `SEED_NODE_ID` with the seed's ID and
+`seed.example.org:8776` with the instance's public address and port.
+For a shared IP, use the forwarded public port.
 
 ```sh
-rad node connect "$NID@$HOST:$PORT"
+rad node connect SEED_NODE_ID@seed.example.org:8776
 ```
 
 To advertise an address for peer discovery, set
 `services.radicle.settings.node.externalAddresses` in your fork to a list
 containing your public `host:port` and redeploy.
 
-### Choose repositories
+### Seed a public repository
 
-The node starts with nothing seeded. Adding a repository by ID does not check
-ownership.
+The node starts with nothing seeded. You choose repositories by ID.
+The node does not check ownership.
 
-On the instance, set `RID` to the public repository's Radicle ID and run:
+**On your workstation**, run this inside the public Radicle repository you
+want to seed. Copy the entire ID, including `rad:`.
 
 ```sh
-rad-system seed --scope followed "$RID"  # Add a repository
-rad-system seed                          # List explicit policies
+rad inspect --rid
+```
+
+**On the instance**, paste the ID you copied in place of the example
+`rad:zgTzRmeviDThqizbYJGQr15K4y2U` in each command below.
+
+```sh
+rad-system seed --scope followed rad:zgTzRmeviDThqizbYJGQr15K4y2U
 ```
 
 The `followed` scope fetches changes from repository delegates and peers you
 explicitly follow on the seed. The `all` scope fetches every peer's namespace
 for that repository.
 
-To prefer a particular source, connect it to the seed and set `SOURCE_NID` to
-the source node's ID. Then run
-`rad-system seed --scope followed --from "$SOURCE_NID" "$RID"` on the instance.
-
-Verify the repository on the instance with `rad-system inspect --refs "$RID"`.
-Look for the expected branch under the repository delegate's `refs/heads`.
-Then run `rad seed --from "$NID" "$RID"` on the connected workstation to fetch
-the repository with your seed as the preferred source.
-
-Explicit policies survive restarts and redeploys. To stop seeding a repository,
-run this on the instance:
+If the repository is only on your workstation, run `rad node status --only nid`
+there. On the instance, use that ID in place of `WORKSTATION_NODE_ID` to
+prefer your connected workstation as the source.
 
 ```sh
-rad-system unseed "$RID"
+rad-system seed --scope followed --from WORKSTATION_NODE_ID rad:zgTzRmeviDThqizbYJGQr15K4y2U
+```
+
+List the seeding policies and check that the expected branch appears under
+the delegate's `refs/heads` on the instance.
+
+```sh
+rad-system seed
+rad-system inspect --refs rad:zgTzRmeviDThqizbYJGQr15K4y2U
+```
+
+To prefer your seed when fetching on your workstation, replace
+`SEED_NODE_ID` with the ID you copied from the instance.
+
+```sh
+rad seed --from SEED_NODE_ID rad:zgTzRmeviDThqizbYJGQr15K4y2U
+```
+
+### Stop seeding
+
+Seeding policies survive restarts and redeploys. To stop seeding a repository,
+run this on the instance with your repository ID.
+
+```sh
+rad-system unseed rad:zgTzRmeviDThqizbYJGQr15K4y2U
 ```
 
 Existing copies can remain on the instance and on peers.
