@@ -6,6 +6,7 @@ let
   identity = config.systemd.services.radicle-init-identity;
   identityUnit = "radicle-init-identity.service";
   identityPath = "/var/lib/radicle-identity";
+  externalAddresses = radicle.settings.node.externalAddresses or [ ];
   bootstrap = builtins.head (pkgs.lib.splitString " " identity.serviceConfig.ExecStart);
 in
 assert config.boot.isContainer;
@@ -20,7 +21,8 @@ assert radicle.settings.node.seedingPolicy == { default = "block"; };
 assert radicle.settings.node.relay == "never";
 assert radicle.settings.node.network == "main";
 assert radicle.settings.node.peers.type == "dynamic";
-assert !(radicle.settings.node ? externalAddresses);
+assert builtins.isList externalAddresses;
+assert builtins.all (address: builtins.isString address && address != "") externalAddresses;
 assert !radicle.httpd.enable;
 assert !config.services.nginx.enable;
 assert !(config.systemd.services ? radicle-httpd);

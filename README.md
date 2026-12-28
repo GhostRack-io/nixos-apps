@@ -36,27 +36,37 @@ containing your public `host:port` and redeploy.
 
 ### Choose repositories
 
+The node starts with nothing seeded. Adding a repository by ID does not check
+ownership.
+
 On the instance, set `RID` to the public repository's Radicle ID and run:
 
 ```sh
 rad-system seed --scope followed "$RID"  # Add a repository
 rad-system seed                          # List explicit policies
-rad-system unseed "$RID"                 # Stop serving a repository
 ```
 
-The repository ID selects what to seed. The `followed` scope fetches changes
-from repository delegates and peers you explicitly follow on the seed. The
-`all` scope fetches every peer's namespace for that repository.
+The `followed` scope fetches changes from repository delegates and peers you
+explicitly follow on the seed. The `all` scope fetches every peer's namespace
+for that repository.
 
-If the seed needs a specific source for a new repository, connect the source
-node to the seed first, or connect to the source from the seed. Then run
+To prefer a particular source, connect it to the seed and set `SOURCE_NID` to
+the source node's ID. Then run
 `rad-system seed --scope followed --from "$SOURCE_NID" "$RID"` on the instance.
-After the seed has fetched it, run `rad seed --from "$NID" "$RID"` on the
-connected workstation to fetch a copy from your seed.
 
-Explicit policies survive restarts and redeploys. Removing a policy stops
-seeding that repository. Existing copies can remain on the instance and on
-peers.
+Verify the repository on the instance with `rad-system inspect --refs "$RID"`.
+Look for the expected branch under the repository delegate's `refs/heads`.
+Then run `rad seed --from "$NID" "$RID"` on the connected workstation to fetch
+the repository with your seed as the preferred source.
+
+Explicit policies survive restarts and redeploys. To stop seeding a repository,
+run this on the instance:
+
+```sh
+rad-system unseed "$RID"
+```
+
+Existing copies can remain on the instance and on peers.
 
 ### Back up the node
 
