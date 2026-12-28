@@ -98,8 +98,5 @@ Existing copies can remain on the instance and on peers.
 
 ### Back up the node
 
-Stop `radicle-node.service` for a consistent backup of `/var/lib/radicle`
-(repository storage and seeding policies) and `/var/lib/radicle-identity`
-(the node's key pair). Keep the private key secure. Restore both directories
-with their ownership and permissions before starting the node on a replacement
-instance. A new private key gives the node a different ID.
+Use the instance’s **Backups** tab to [back up and restore the whole instance](https://docs.ghostrack.io/using/backups/),
+including the node’s identity, repositories and seeding policies.
