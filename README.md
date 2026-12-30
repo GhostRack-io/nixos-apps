@@ -95,3 +95,48 @@ containing your public `host:port` and redeploy.
 
 Use the instance’s **Backups** tab to [back up and restore the whole instance](https://docs.ghostrack.io/using/backups/),
 including the node’s identity, repositories and seeding policies.
+
+## Radicle Seed
+
+`radicle-seed` follows public repository announcements and relays them to
+other peers. Its default policy allows seeding and fetches every peer's
+namespace for each repository it seeds. It uses the same patched node and
+public seed policy as the GhostRack seed. Fetches depend on what peers have
+online and on the seed's limits. The rental follows announcements and has
+no scheduled backfill job. Use only public repositories.
+
+Choose **Radicle Seed** in an offering or rent from the CLI.
+
+```sh
+ghost instance create --offering OFFERING --template radicle-seed --wait
+```
+
+The rental installs NixOS and requests its first deployment automatically.
+To deploy the configuration to an existing NixOS instance manually, run:
+
+```sh
+ghost nixos deploy my-seed --flake-ref github:GhostRack-io/nixos-apps#radicle-seed
+```
+
+The node listens on TCP port 8776. With a shared IPv4 address, connect to
+its forwarded public TCP port. With a dedicated public IPv4 address,
+allow TCP 8776 and connect directly. To advertise an address for peer
+discovery, set `services.radicle.settings.node.externalAddresses` in your
+fork to the public `host:port` and redeploy.
+
+Check the node over SSH.
+
+```sh
+rad-system node status
+```
+
+Watch disk use, CPU and network traffic as the seed grows. Installation
+minimums cover the initial system. Our public seed held 188 GiB of repository
+data in December 2026.
+
+You can switch between Radicle Node and Radicle Seed from the instance's
+redeploy form. Both templates keep `/var/lib/radicle` and
+`/var/lib/radicle-identity`. Repositories, explicit seeding policies and
+the node identity carry over, including repositories copied while running
+Radicle Seed. Use the instance's **Backups** tab to
+[back up or restore the instance](https://docs.ghostrack.io/using/backups/).

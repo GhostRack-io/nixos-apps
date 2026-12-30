@@ -19,19 +19,38 @@
     }:
     let
       system = "x86_64-linux";
-    in
-    {
-      nixosConfigurations.radicle-node = nixpkgs.lib.nixosSystem {
-        inherit system;
-        modules = [
-          nixos-ghostrack.nixosModules.ghostrack
-          { nixpkgs.overlays = [ radicle-ci.overlays.radicle ]; }
-          ./radicle-node/configuration.nix
+      variants = {
+        radicle-node = [
+          radicle-ci.nixosModules.radicle-node
+          ./radicle-node/personal.nix
+        ];
+        radicle-seed = [
+          radicle-ci.nixosModules.radicle-seed-node
+          {
+            services.ghostrack-radicle-seed-node.enable = true;
+            services.radicle.settings.node.alias = "public-seed";
+          }
         ];
       };
+    in
+    {
+      nixosConfigurations = builtins.mapAttrs (
+        _: modules:
+        nixpkgs.lib.nixosSystem {
+          inherit system;
+          modules = [
+            nixos-ghostrack.nixosModules.ghostrack
+            ./radicle-node/configuration.nix
+          ] ++ modules;
+        }
+      ) variants;
 
-      checks.${system}.radicle-node = import ./radicle-node/checks.nix {
-        inherit (self.nixosConfigurations.radicle-node) config pkgs;
-      };
+      checks.${system} = builtins.mapAttrs (
+        name: _:
+        import ./radicle-node/checks.nix {
+          inherit name;
+          inherit (self.nixosConfigurations.${name}) config pkgs;
+        }
+      ) variants;
     };
 }

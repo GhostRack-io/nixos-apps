@@ -1,4 +1,8 @@
-{ config, pkgs }:
+{
+  name,
+  config,
+  pkgs,
+}:
 
 let
   radicle = config.services.radicle;
@@ -8,27 +12,73 @@ let
   identityPath = "/var/lib/radicle-identity";
   externalAddresses = radicle.settings.node.externalAddresses or [ ];
   bootstrap = builtins.head (pkgs.lib.splitString " " identity.serviceConfig.ExecStart);
+  settings = radicle.settings.node;
+  inherit (settings) limits;
+
+  variantChecks = {
+    radicle-node =
+      settings.alias == "personal-seed"
+      && settings.seedingPolicy == { default = "block"; }
+      && settings.relay == "never"
+      && limits.maxOpenFiles == 8192
+      && (radicle.settings.preferredSeeds or [ ]) == [ ]
+      && (settings.connect or [ ]) == [ ];
+    radicle-seed =
+      settings.alias == "public-seed"
+      && settings.seedingPolicy == {
+        default = "allow";
+        scope = "all";
+      }
+      && settings.relay == "always"
+      && radicle.settings.preferredSeeds != [ ]
+      && builtins.all (seed: builtins.elem seed settings.connect) radicle.settings.preferredSeeds
+      && builtins.any (peer: !builtins.elem peer radicle.settings.preferredSeeds) settings.connect
+      && limits.maxOpenFiles == 65536
+      && limits.connection == {
+        inbound = 128;
+        outbound = 16;
+      }
+      && limits.fetchConcurrency == 2
+      && settings.workers == 8
+      && limits.inventoryRelayInterval == 300
+      && limits.routingMaxSize == 500000
+      && limits.fetchPackReceive == "500.0 MiB"
+      && limits.fetchTimeout == 300
+      && node.serviceConfig.Restart == "always"
+      && node.serviceConfig.RestartSec == "3";
+  };
+
+  requiredPatches = [
+    "heartwood-bounded-queues.patch"
+    "heartwood-public-repos.patch"
+    "heartwood-inventory-relay-interval.patch"
+    "heartwood-signed-refs-history-limit.patch"
+  ];
+  appliedPatches = map (patch: builtins.baseNameOf (toString patch)) radicle.package.patches;
+
 in
 assert config.boot.isContainer;
 assert config.services.ghostrack-deploy.enable;
 assert radicle.enable;
 assert radicle.package.version == "1.11.0";
+assert radicle.package.drvPath == pkgs.radicle-node.drvPath;
+assert builtins.all (patch: builtins.elem patch appliedPatches) requiredPatches;
+assert variantChecks.${name};
 assert config.nixpkgs.config.permittedInsecurePackages == [ "radicle-node-1.11.0" ];
 assert radicle.node.listenAddress == "0.0.0.0";
 assert radicle.node.listenPort == 8776;
 assert radicle.node.openFirewall;
-assert radicle.settings.node.seedingPolicy == { default = "block"; };
-assert radicle.settings.node.relay == "never";
 assert radicle.settings.node.network == "main";
 assert radicle.settings.node.peers.type == "dynamic";
-assert builtins.isList externalAddresses;
-assert builtins.all (address: builtins.isString address && address != "") externalAddresses;
+assert externalAddresses == [ ];
 assert !radicle.httpd.enable;
 assert !config.services.nginx.enable;
 assert !(config.systemd.services ? radicle-httpd);
 assert !(config.systemd.services ? radicle-backfill);
 assert !(config.systemd.services ? radicle-search);
 assert !(config.systemd.services ? radicle-ci-broker);
+assert !(config.systemd.services ? radicle-node-db-save);
+assert !(config.systemd.services ? meilisearch);
 assert node.confinement.enable;
 assert builtins.elem identityUnit node.after && builtins.elem identityUnit node.requires;
 assert builtins.elem "radicle-node.service" identity.before;
@@ -49,7 +99,7 @@ assert builtins.elem "radicle-node" node.serviceConfig.RuntimeDirectory;
 assert node.serviceConfig.RuntimeDirectoryPreserve == "yes";
 assert node.serviceConfig.ExecStartPre != [ ];
 assert node.serviceConfig.LimitNOFILE == radicle.settings.node.limits.maxOpenFiles;
-pkgs.runCommand "radicle-node-check"
+pkgs.runCommand "${name}-check"
   {
     nativeBuildInputs = [
       pkgs.diffutils
