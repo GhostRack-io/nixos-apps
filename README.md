@@ -122,7 +122,11 @@ The node listens on TCP port 8776. With a shared IPv4 address, connect to
 its forwarded public TCP port. With a dedicated public IPv4 address,
 allow TCP 8776 and connect directly. To advertise an address for peer
 discovery, set `services.radicle.settings.node.externalAddresses` in your
-fork to the public `host:port` and redeploy.
+fork to a list containing the public `host:port` and redeploy.
+
+```nix
+services.radicle.settings.node.externalAddresses = [ "seed.example.org:8776" ];
+```
 
 Check the node over SSH.
 

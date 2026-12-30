@@ -46,11 +46,11 @@
       ) variants;
 
       checks.${system} = builtins.mapAttrs (
-        name: _:
+        name: machine:
         import ./radicle-node/checks.nix {
           inherit name;
-          inherit (self.nixosConfigurations.${name}) config pkgs;
+          inherit (machine) config pkgs;
         }
-      ) variants;
+      ) self.nixosConfigurations;
     };
 }
