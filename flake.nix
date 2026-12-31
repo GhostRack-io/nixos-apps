@@ -28,6 +28,7 @@
           radicle-ci.nixosModules.radicle-seed-node
           {
             services.ghostrack-radicle-seed-node.enable = true;
+            services.ghostrack-radicle-node-db.enable = true;
             services.radicle.settings.node.alias = "public-seed";
           }
         ];
@@ -40,6 +41,7 @@
           inherit system;
           modules = [
             nixos-ghostrack.nixosModules.ghostrack
+            radicle-ci.nixosModules.radicle-node-db
             ./radicle-node/configuration.nix
           ] ++ modules;
         }

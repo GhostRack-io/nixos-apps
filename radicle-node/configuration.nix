@@ -44,6 +44,8 @@ in
     };
   };
 
+  services.ghostrack-radicle-node-db.nodeDirectory = "${home}/node";
+
   systemd.services.radicle-init-identity = {
     description = "Prepare the Radicle node identity";
     before = [ "radicle-node.service" ];
@@ -67,7 +69,7 @@ in
     after = [ "radicle-init-identity.service" ];
     requires = [ "radicle-init-identity.service" ];
     serviceConfig = {
-      # Routing and peer data are rebuilt. Repository state and policies stay on disk.
+      # The live routing database stays in RAM. Repositories and policies stay on disk.
       ExecStartPre = [ (lib.getExe prepareNodeDb) ];
     };
   };

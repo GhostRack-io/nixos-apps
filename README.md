@@ -105,6 +105,10 @@ public seed policy as the GhostRack seed. Fetches depend on what peers have
 online and on the seed's limits. The rental follows announcements and has
 no scheduled backfill job. Use only public repositories.
 
+The live routing database runs in RAM. Once a day the seed saves a checked
+SQLite copy to `/var/lib/radicle/node/node.db.saved` and restores it after a
+reboot. Repository data and seeding policies are stored on disk separately.
+
 Choose **Radicle Seed** in an offering or rent from the CLI.
 
 ```sh

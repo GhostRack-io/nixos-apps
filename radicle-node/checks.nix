@@ -45,7 +45,10 @@ let
       && limits.fetchPackReceive == "500.0 MiB"
       && limits.fetchTimeout == 300
       && node.serviceConfig.Restart == "always"
-      && node.serviceConfig.RestartSec == "3";
+      && node.serviceConfig.RestartSec == "3"
+      && config.services.ghostrack-radicle-node-db.nodeDirectory == "/var/lib/radicle/node"
+      && config.systemd.timers.radicle-node-db-save.timerConfig.OnCalendar == "daily"
+      && config.systemd.timers.radicle-node-db-save.timerConfig.Persistent;
   };
 
   requiredPatches = [
@@ -78,7 +81,7 @@ assert !(config.systemd.services ? radicle-httpd);
 assert !(config.systemd.services ? radicle-backfill);
 assert !(config.systemd.services ? radicle-search);
 assert !(config.systemd.services ? radicle-ci-broker);
-assert !(config.systemd.services ? radicle-node-db-save);
+assert (config.systemd.services ? radicle-node-db-save) == (name == "radicle-seed");
 assert !(config.systemd.services ? meilisearch);
 assert node.confinement.enable;
 assert builtins.elem identityUnit node.after && builtins.elem identityUnit node.requires;
