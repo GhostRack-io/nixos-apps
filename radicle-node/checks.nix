@@ -60,11 +60,11 @@ in
 assert config.boot.isContainer;
 assert config.services.ghostrack-deploy.enable;
 assert radicle.enable;
-assert radicle.package.version == "1.11.0";
+assert radicle.package.version == "1.12.0";
 assert radicle.package.drvPath == pkgs.radicle-node.drvPath;
 assert builtins.all (patch: builtins.elem patch appliedPatches) requiredPatches;
 assert variantChecks.${name};
-assert config.nixpkgs.config.permittedInsecurePackages == [ "radicle-node-1.11.0" ];
+assert config.nixpkgs.config.permittedInsecurePackages == [ "radicle-node-${radicle.package.version}" ];
 assert radicle.node.listenAddress == "0.0.0.0";
 assert radicle.node.listenPort == 8776;
 assert radicle.node.openFirewall;

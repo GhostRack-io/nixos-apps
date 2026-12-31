@@ -68,11 +68,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798644968,
-        "narHash": "sha256-rDlV9w+IdJMU0ONPFL+mRFNnOYKukzEMY5G2aXZ+VGQ=",
+        "lastModified": 1798711979,
+        "narHash": "sha256-Hz48veFfIzWn3m/ofv/dgLmyWbbhf4eviMaLqIfrydM=",
         "owner": "GhostRack-io",
         "repo": "radicle-ci",
-        "rev": "b83f20d8ac35bf3fc78d9b841f168cc23ee2f21b",
+        "rev": "67a2e461493df1c5b6348490614c8bb14e813049",
         "type": "github"
       },
       "original": {
